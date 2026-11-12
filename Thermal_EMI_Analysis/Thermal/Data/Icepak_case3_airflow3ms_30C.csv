@@ -1,0 +1,12 @@
+SolutionName,Setup1 : SteadyState
+DesignVariation,P_buck='0.14999999999999999W' P_drv='0.29999999999999999W' P_esp='0.59999999999999998W' T_amb='30cel' V_wash='3m_per_sec'
+
+
+Entity Type,Geometry Type,Entity,Quantity,Side,Normal,Mesh,Min,Max,Mean,Stdev,Area/Volume,Variation
+Object,Volume,ESP32,Temperature[C],Default,,All,33.7062,35.7457,35.2392,0.364411,1.42341e-06 m^3,P_buck='0.14999999999999999W' P_drv='0.29999999999999999W' P_esp='0.59999999999999998W' T_amb='30cel' V_wash='3m_per_sec'
+Object,Volume,PCB,Temperature[C],Default,,All,31.3454,42.9207,32.8096,1.1066,1.6e-05 m^3,P_buck='0.14999999999999999W' P_drv='0.29999999999999999W' P_esp='0.59999999999999998W' T_amb='30cel' V_wash='3m_per_sec'
+Object,Volume,U2_DRV,Temperature[C],Default,,All,37.0305,45.1082,42.8568,2.7587,3.2e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.29999999999999999W' P_esp='0.59999999999999998W' T_amb='30cel' V_wash='3m_per_sec'
+Object,Volume,U3_DRV,Temperature[C],Default,,All,36,44.1185,41.8607,2.77013,3.2e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.29999999999999999W' P_esp='0.59999999999999998W' T_amb='30cel' V_wash='3m_per_sec'
+Object,Volume,U4_DRV,Temperature[C],Default,,All,37.0667,45.1218,42.8886,2.75718,3.2e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.29999999999999999W' P_esp='0.59999999999999998W' T_amb='30cel' V_wash='3m_per_sec'
+Object,Volume,U5_DRV,Temperature[C],Default,,All,36.44,44.5908,42.3418,2.76878,3.2e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.29999999999999999W' P_esp='0.59999999999999998W' T_amb='30cel' V_wash='3m_per_sec'
+Object,Volume,U6_BUCK,Temperature[C],Default,,All,33.7724,36.8705,35.5984,1.26335,8.12e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.29999999999999999W' P_esp='0.59999999999999998W' T_amb='30cel' V_wash='3m_per_sec'

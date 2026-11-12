@@ -1,0 +1,34 @@
+Designator,Qty,Value,Package / Footprint,Function
+U1,1,ESP32-S3-WROOM-1,RF module (PCB antenna),"Flight MCU: AEKF state estimation, motor/ESC control, native USB, Wi-Fi/BLE telemetry"
+U8,1,MPU-6050,QFN-24 4x4 mm,6-axis IMU (accelerometer + gyroscope) on I2C with data-ready interrupt
+U9,1,BMP280,LGA-8 2x2.5 mm,Barometric pressure / altitude sensor on I2C
+U2-U5,4,DRV8212P,WSON-8 2x2 mm with thermal vias,"H-bridge driver for each N20 brushed motor (PWM IN1/IN2, shared nSLEEP)"
+U6,1,AP63203WU,TSOT-23-6,3.3 V synchronous buck regulator (1.1 MHz)
+U7,1,USBLC6-2SC6,SOT-23-6,ESD protection for USB D+/D-
+Q1-Q2,2,AON6411,DFN 5x6 mm,P-MOSFET reverse-polarity protection and soft power switch for the battery rail
+F1,1,15 A,2512,Battery fuse
+D3,1,SMAJ9.0CA,SMA,TVS clamp on the battery rail
+D1-D2,2,SS34,SMA,Schottky OR-ing of battery and USB VBUS into the buck input
+L1,1,3.9 uH,Taiyo-Yuden NR-40xx,Buck output inductor
+C27,1,470 uF,Electrolytic 10x10 mm,Bulk capacitor for motor current surges
+C4-C5,2,22 uF,0805,Buck output capacitors
+C2/C7/C16/C19/C22/C25,6,10 uF,0805,Buck input and motor-driver bulk decoupling
+C1/C3/C8/C9/C11/C13-C15/C17/C18/C20/C21/C23/C24/C26,15,100 nF,0603,"Local decoupling, bootstrap and filter capacitors"
+C6,1,1 uF,0603,ESP32 EN reset delay
+C10,1,2.2 nF,0603,MPU-6050 charge-pump capacitor
+C12,1,10 nF,0603,MPU-6050 regulator capacitor
+R2/R3,2,100 k / 33 k,0603,Battery voltage sense divider (8.4 V to 2.08 V)
+R1/R8,2,100 k,0603,MOSFET gate pull and motor nSLEEP pull-down
+R4-R5,2,5.1 k,0603,USB-C CC pull-downs (sink)
+R6/R7/R12,3,10 k,0603,EN / BOOT pull-ups and BMP280 SDO strap
+R10-R11,2,4.7 k,0603,I2C pull-ups
+R9 / D4,2,1 k / LED,0603,Status LED
+SW1,1,Power,SPDT slide (PCM12),Main power switch
+SW2-SW3,2,Reset / Boot,TL3342,ESP32 reset and boot-mode buttons
+J1,1,USB-C,HC-TYPE-C-16P,"USB 2.0 programming, debug and 5 V input"
+J2-J5,4,Motor1-4,1x02 2.54 mm,N20 motor connections
+J6,1,ESC header,1x05 2.54 mm,4 PWM / DShot outputs to external ESCs + GND
+J7,1,I2C header,1x04 2.54 mm,External I2C sensor expansion
+J8,1,UART header,1x03 2.54 mm,Telemetry / debug UART
+BT1-BT2,2,18650 holders,MPD BH-18650-PC2,2S Li-ion battery pack (7.4 V nominal)
+H1-H4,4,Mounting holes,Non-plated,Frame mounting (not in KiCad BOM)

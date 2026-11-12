@@ -1,0 +1,268 @@
+<title>UAV Flight Controller Thermal &amp; EMI Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (engineering report) with full-width figure rows and scrollable tables */
+:root{
+  --bg:#f6f7f8; --paper:#ffffff; --fg:#1b2129; --muted:#5a6573; --line:#d9dee4;
+  --heat:#c2410c; --heat-soft:#fdeee5; --emi:#0f6e7a; --emi-soft:#e2f2f3;
+  --pass:#1f7a3a; --pass-soft:#e3f3e7; --fail:#b42318; --fail-soft:#fbe7e5; --warn:#9a6700; --warn-soft:#fbf1d9;
+  --code:#eef1f4;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161b; --paper:#191f26; --fg:#e4e8ed; --muted:#9aa6b4; --line:#2c3540;
+  --heat:#fb8c4a; --heat-soft:#3a2418; --emi:#4cc3cf; --emi-soft:#14313a;
+  --pass:#5fcf82; --pass-soft:#163322; --fail:#ff7b6e; --fail-soft:#3d1c19; --warn:#e6b84a; --warn-soft:#3a3016;
+  --code:#222a33; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161b; --paper:#191f26; --fg:#e4e8ed; --muted:#9aa6b4; --line:#2c3540;
+  --heat:#fb8c4a; --heat-soft:#3a2418; --emi:#4cc3cf; --emi-soft:#14313a;
+  --pass:#5fcf82; --pass-soft:#163322; --fail:#ff7b6e; --fail-soft:#3d1c19; --warn:#e6b84a; --warn-soft:#3a3016;
+  --code:#222a33; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+header .doc{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,4.5vw,40px);font-weight:700;margin-top:6px}
+h2{font-size:26px;font-weight:700;padding-top:10px;border-top:2px solid var(--fg)}
+h2 .tag{font-size:13px;font-family:var(--f-mono);font-weight:500;letter-spacing:.06em;padding:2px 8px;border-radius:3px;margin-right:10px;vertical-align:4px}
+.tag.heat{background:var(--heat-soft);color:var(--heat)} .tag.emi{background:var(--emi-soft);color:var(--emi)} .tag.gen{background:var(--code);color:var(--muted)}
+h3{font-size:19px;font-weight:600;margin-top:4px}
+p{margin:0;max-width:72ch} .lede{font-size:18px;color:var(--muted);max-width:68ch}
+section{display:flex;flex-direction:column;gap:14px}
+ul,ol{margin:0;padding-left:22px;max-width:72ch} li{margin:3px 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--muted)} .meta b{color:var(--fg);font-weight:600}
+.verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.verdict{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--pass);padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.verdict.fail{border-left-color:var(--fail)} .verdict.warn{border-left-color:var(--warn)}
+.verdict .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.verdict .v{font-family:var(--f-display);font-size:21px;font-weight:600;line-height:1.25}
+.verdict p{font-size:14.5px;color:var(--muted)}
+.tbl{overflow-x:auto;background:var(--paper);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-display);font-weight:600;font-size:14px;background:var(--code);white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap} tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:12px;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.pill.pass{background:var(--pass-soft);color:var(--pass)} .pill.fail{background:var(--fail-soft);color:var(--fail)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+.eq{font-family:var(--f-mono);font-size:14px;background:var(--code);padding:12px 14px;overflow-x:auto;white-space:pre;line-height:1.55;border-radius:3px}
+code{font-family:var(--f-mono);font-size:.9em;background:var(--code);padding:1px 5px;border-radius:3px}
+figure{margin:0;background:var(--paper);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+figure img{width:100%;height:auto;display:block;background:#fff}
+figcaption{font-size:13.5px;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.note{background:var(--warn-soft);border:1px solid var(--line);padding:12px 14px;font-size:15px;max-width:none}
+.note b{color:var(--warn)}
+.answer{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--emi);padding:18px;display:flex;flex-direction:column;gap:12px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--emi)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="doc">Analysis report · UAV_Flight_Controller (KiCad 9) · 4-layer, 100 × 100 × 1.6 mm · JLC04161H-7628</div>
+  <h1>UAV Flight Controller Thermal &amp; EMI Report</h1>
+</header>
+<p class="lede">Steady-state thermal analysis in Ansys Icepak and radiated-emission pre-compliance (calculated from the layout, then checked in Ansys HFSS) for the ESP32-S3 flight controller with four DRV8212P motor drivers, an AP63203 buck regulator and a 2S 18650 supply.</p>
+<div class="meta"><span><b>Tools</b> Ansys Electronics Desktop Student 2025 R2 (Icepak, HFSS), Python (layout extraction and spectra)</span><span><b>Board data</b> UAV_Flight_Controller.kicad_pcb (DRC 0, ERC 0)</span><span><b>Date</b> 11 Nov 2026</span></div>
+
+<section>
+  <h2><span class="tag gen">00</span>Summary of findings</h2>
+  <div class="verdicts">
+    <div class="verdict"><span class="k">Thermal · normal flight</span><span class="v">Drivers 54 °C still air, 45 °C with prop wash</span><p>0.3 W per driver, 30 °C ambient. Large margin to the 150 °C thermal shutdown.</p></div>
+    <div class="verdict warn"><span class="k">Thermal · worst case</span><span class="v">Drivers 93 °C at stall, 40 °C, still air</span><p>0.8 W per driver. Still about 57 °C under shutdown. Short stalls are survivable; continuous stall is not a design point.</p></div>
+    <div class="verdict"><span class="k">EMI · on-board circuits</span><span class="v">All pass Class B by 13–64 dB</span><p>Buck loop, driver supply loops, motor PWM leads, USB traces.</p></div>
+    <div class="verdict fail"><span class="k">EMI · ESC signal cables</span><span class="v">Fail by 8.4 dB at 450 MHz (HFSS)</span><p>Fix: 330 Ω series + 68 pF to GND per channel at J6 gives +16 dB margin in the same HFSS model.</p></div>
+    <div class="verdict fail"><span class="k">Layout · ground stitching</span><span class="v">Only 1 standalone GND via</span><p>Top GND pour ties to the In1 plane only through 28 THT pads; worst gap 34 mm. Add stitching vias.</p></div>
+    <div class="verdict warn"><span class="k">EMI · USB cable (bench only)</span><span class="v">Estimated −21 dB without a choke</span><p>Only relevant while USB is plugged in. Add a CM choke and bond the USB-C shield.</p></div>
+  </div>
+</section>
+
+<section class="answer" id="rerun">
+  <h3>Do we need to run Ansys again after the PCB update?</h3>
+  <p><b>For the fixes recommended here, no.</b> Each one either has already been simulated or can only move results in the safe direction:</p>
+  <ul>
+    <li><b>ESC RC filters (330 Ω + 68 pF):</b> already evaluated. The HFSS transfer function of the trace and cable does not change when a resistor and capacitor are added at the connector; only the source spectrum changes (3 ns to about 50 ns edges). That case is the orange curve in Figure E2, with +16 dB margin.</li>
+    <li><b>GND stitching vias:</b> they add vertical copper paths and shorten return paths. Thermally this lowers temperatures slightly; for EMI it reduces plane-cavity and return-path radiation. Neither result can get worse, so the current numbers remain a conservative bound.</li>
+    <li><b>USB common-mode choke, motor suppression capacitors:</b> these sit outside what was modelled. Their effect is taken from part datasheets, not from field simulation.</li>
+  </ul>
+  <p><b>Re-run the analysis only if the layout changes geometry that the models depend on:</b> moving U2–U6 or U1, rerouting the ESC1–4 traces or changing the J6 cable length, shrinking the board, removing copper pours, or raising driver current above 1 A continuous. The next useful step after the update is measurement rather than simulation: a near-field probe scan on a spectrum analyser around J6 and the buck, and a thermocouple or IR-camera check of U2–U5 at stall.</p>
+</section>
+
+<section>
+  <h2><span class="tag heat">T</span>Thermal analysis</h2>
+  <h3>T1 · Method and history</h3>
+  <p>The thermal work ran in two stages. A first pass in Ansys Mechanical (steady-state conduction, uniform film coefficient) used the KiCad STEP model. It showed the board running at 36–44 °C with driver peaks of 92–105 °C, but it had no fluid flow, removed 112 small parts to fit the Student 128k-element limit, and could not represent the drivers' exposed thermal pad. That pass is superseded.</p>
+  <p>The final model is a conjugate CFD analysis in Ansys Icepak: conduction in the board and packages, buoyancy-driven air flow (or forced flow in case 3), and surface-to-surface radiation solved with the Discrete Ordinates model. The IPC-2581 layout could not be imported (the Student licence lacks the layout translator), so the board and heat-dissipating packages were drawn at their real KiCad positions and sizes.</p>
+
+  <h3>T2 · Geometry and materials</h3>
+  <div class="tbl"><table>
+    <tr><th>Object</th><th>Position / size (mm)</th><th>Material</th><th class="n">k (W/m·K)</th><th class="n">Power</th></tr>
+    <tr><td>PCB</td><td>0,0,−1.6 · 100 × 100 × 1.6</td><td>PCB_4L_iso (effective 4-layer)</td><td class="n">21.8 (see T3)</td><td class="n">–</td></tr>
+    <tr><td>U2 DRV8212P (M1)</td><td>22, 8 · 2 × 2 × 0.8</td><td>DRV_WSON_eff</td><td class="n">5.7</td><td class="n"><code>P_drv</code></td></tr>
+    <tr><td>U3 DRV8212P (M2)</td><td>22, 91 · 2 × 2 × 0.8</td><td>DRV_WSON_eff</td><td class="n">5.7</td><td class="n"><code>P_drv</code></td></tr>
+    <tr><td>U4 DRV8212P (M3)</td><td>76, 8 · 2 × 2 × 0.8</td><td>DRV_WSON_eff</td><td class="n">5.7</td><td class="n"><code>P_drv</code></td></tr>
+    <tr><td>U5 DRV8212P (M4)</td><td>76, 91 · 2 × 2 × 0.8</td><td>DRV_WSON_eff</td><td class="n">5.7</td><td class="n"><code>P_drv</code></td></tr>
+    <tr><td>U6 AP63203 buck</td><td>73.6, 70.55 · 2.8 × 2.9 × 1.0</td><td>TSOT_eff</td><td class="n">4.0</td><td class="n">0.15 W</td></tr>
+    <tr><td>U1 ESP32-S3-WROOM-1</td><td>41, 5.5 · 18 × 25.5 × 3.1</td><td>TSOT_eff</td><td class="n">4.0</td><td class="n">0.6 W</td></tr>
+    <tr><td>Air region</td><td>±50% in X/Y, +100 mm above, −50 mm below</td><td>Air, gravity −Z</td><td class="n">–</td><td class="n">–</td></tr>
+  </table></div>
+  <p>Power figures: DRV8212P conduction loss <code>P = I²·R<sub>DS(on),HS+LS</sub></code> ≈ (1 A)² × ~0.3 Ω ≈ 0.3 W at the N20 running current; 0.8 W used for stall (≈1.6 A). AP63203 loss at ~0.35 A out, ~85% efficiency ≈ 0.15 W. ESP32-S3 average with Wi-Fi active ≈ 0.6 W (180 mA × 3.3 V).</p>
+
+  <h3>T3 · Effective board conductivity from the copper</h3>
+  <p>Copper coverage was measured from the zone fills and tracks in the KiCad file: F.Cu 84.0%, In1 89.4%, In2 89.1%, B.Cu 83.3% (board area 9,475 mm²). Layers act in parallel in-plane and in series through the thickness:</p>
+<div class="eq">k_xy = Σ(t_i · φ_i · k_Cu) + t_FR4 · k_FR4  /  t_total
+     = (0.035 mm × (0.840+0.894+0.891+0.833) × 385 + 1.46 mm × 0.30) / 1.6 mm
+     = (46.6 + 0.44) / 1.6  ≈ 29.4 W/m·K   (ideal, continuous copper)
+used: 21.8 W/m·K  (≈26% derated for clearances, splits, thermal reliefs)
+
+k_z  = t_total / Σ(t_i / k_i)  ≈ 1.6 / (1.46/0.30 + 0.14/385)  ≈ 0.33 W/m·K</div>
+  <p>An anisotropic material (21.8 / 21.8 / 0.33) was tested first; on the refined mesh it trapped heat at the 2 mm driver footprints (about 187 °C), because the model has no explicit thermal vias. The isotropic 21.8 W/m·K value stands in for the driver footprints' thermal vias plus the In1 GND plane, which together carry heat through the thickness.</p>
+
+  <h3>T4 · Mesh, boundaries and convergence</h3>
+  <ul>
+    <li>Mesh: maximum element 4 × 4 × 3 mm, minimum gap 0.4 / 0.4 / 0.2 mm, multi-level meshing 2 levels with 2 buffer layers: 329,263 cells (the first coarse mesh of 35,700 cells was rejected as too coarse for the 2 mm packages).</li>
+    <li>Cases 1–2: all six faces of the air region are free openings at ambient pressure and temperature (natural convection). Laminar flow, Discrete Ordinates radiation, gravity on.</li>
+    <li>Case 3: top face is a velocity inlet, V<sub>z</sub> = −3 m/s (variable <code>V_wash</code>), representing propeller down-wash; the other five faces are pressure outlets.</li>
+    <li>Convergence: the first case reached the default residual criteria in about 66 iterations. The refined-mesh runs took longer, and case 3 ran close to the 300-iteration cap, so check its residual plot before quoting tenths of a degree.</li>
+  </ul>
+
+  <h3>T5 · Results</h3>
+  <div class="tbl"><table>
+    <tr><th>Part (max temperature)</th><th class="n">Case 1<br>still air, 30 °C, 0.3 W</th><th class="n">Case 2<br>still air, 40 °C, 0.8 W</th><th class="n">Case 3<br>3 m/s wash, 30 °C, 0.3 W</th></tr>
+    <tr><td>U2 DRV8212P (M1)</td><td class="n">53.7 °C</td><td class="n">92.4 °C</td><td class="n">45.1 °C</td></tr>
+    <tr><td>U3 DRV8212P (M2)</td><td class="n">51.4 °C</td><td class="n">90.6 °C</td><td class="n">44.1 °C</td></tr>
+    <tr><td>U4 DRV8212P (M3)</td><td class="n"><b>53.8 °C</b></td><td class="n"><b>92.6 °C</b></td><td class="n"><b>45.1 °C</b></td></tr>
+    <tr><td>U5 DRV8212P (M4)</td><td class="n">52.3 °C</td><td class="n">91.4 °C</td><td class="n">44.6 °C</td></tr>
+    <tr><td>U6 AP63203 buck</td><td class="n">44.3 °C</td><td class="n">62.0 °C</td><td class="n">36.9 °C</td></tr>
+    <tr><td>U1 ESP32-S3 module</td><td class="n">44.6 °C</td><td class="n">62.4 °C</td><td class="n">35.7 °C</td></tr>
+    <tr><td>PCB min / mean / max</td><td class="n">38.1 / 40.4 / 51.6 °C</td><td class="n">54.4 / 58.4 / 86.6 °C</td><td class="n">31.3 / 32.8 / 42.9 °C</td></tr>
+    <tr><td>Driver rise above ambient</td><td class="n">+23.8 K</td><td class="n">+52.6 K</td><td class="n">+15.1 K</td></tr>
+    <tr><td>Margin to 150 °C TSD (driver)</td><td class="n"><span class="pill pass">96 K</span></td><td class="n"><span class="pill warn">57 K</span></td><td class="n"><span class="pill pass">105 K</span></td></tr>
+  </table></div>
+  <p>Junction temperature check: <code>T<sub>J</sub> ≈ T<sub>case</sub> + P · ψ<sub>JT</sub></code>. For a 2 × 2 mm WSON, ψ<sub>JT</sub> is typically a few °C/W, so T<sub>J</sub> is within about 1–4 °C of the values above even at 0.8 W.</p>
+  <p>The board-level thermal resistance to ambient, from the case 1 mean rise of 10.4 K at 1.95 W total (4 × 0.3 + 0.15 + 0.6 W), is about 5.3 K/W in still air; with 3 m/s down-wash the mean rise drops to 2.8 K, about 1.4 K/W.</p>
+
+  <div class="figs">
+    <figure><img src="img/case1_nominal30C_isometric.png" alt="Case 1 isometric temperature plot, drivers hottest at about 54 °C"><figcaption>Fig. T1 · Case 1, normal flight in still air (scale 38–54 °C)</figcaption></figure>
+    <figure><img src="img/case1_nominal30C_top.png" alt="Case 1 top view temperature plot"><figcaption>Fig. T2 · Case 1, top view</figcaption></figure>
+    <figure><img src="img/case1_nominal30C_side_section_y9mm.png" alt="Case 1 vertical section through U2 and U4 showing the warm air plume"><figcaption>Fig. T3 · Case 1, vertical section at y = 9 mm through U2/U4 (air plume)</figcaption></figure>
+    <figure><img src="img/case2_stall40C_isometric.png" alt="Case 2 isometric temperature plot, drivers at about 93 °C"><figcaption>Fig. T4 · Case 2, stall at 40 °C (scale 54–93 °C)</figcaption></figure>
+    <figure><img src="img/case2_stall40C_top.png" alt="Case 2 top view temperature plot"><figcaption>Fig. T5 · Case 2, top view</figcaption></figure>
+    <figure><img src="img/case2_stall40C_side_section_y9mm.png" alt="Case 2 vertical section through U2 and U4"><figcaption>Fig. T6 · Case 2, section at y = 9 mm</figcaption></figure>
+    <figure><img src="img/case3_airflow3ms_isometric.png" alt="Case 3 isometric temperature plot with propeller wash"><figcaption>Fig. T7 · Case 3, 3 m/s propeller wash (scale 30–46 °C)</figcaption></figure>
+    <figure><img src="img/case3_airflow3ms_top.png" alt="Case 3 top view temperature plot"><figcaption>Fig. T8 · Case 3, top view</figcaption></figure>
+    <figure><img src="img/case3_airflow3ms_side_view.png" alt="Case 3 side view showing a thin heated layer held against the board"><figcaption>Fig. T9 · Case 3, side view: down-wash keeps the warm layer thin</figcaption></figure>
+  </div>
+
+  <h3>T6 · Thermal conclusions</h3>
+  <ul>
+    <li>All parts are well inside their ratings in normal flight, with or without airflow.</li>
+    <li>The four drivers dominate. Their temperature is set mainly by how quickly heat leaves the 2 × 2 mm pad, not by the air, which is why airflow helps less than one might expect (−9 K for the drivers versus −8 K for the whole board).</li>
+    <li>Stall at 40 °C gives 93 °C. Firmware should still limit stall duration (current sensing or a stall timeout) because N20 stall current can exceed the 0.8 W case.</li>
+    <li>Adding the recommended GND stitching vias near U2–U5 and U6 can only lower these figures.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="tag emi">E</span>EMI / EMC analysis</h2>
+  <h3>E1 · Scope and limits used</h3>
+  <p>Radiated emissions, 30 MHz to 1 GHz, compared with CISPR 32 Class B at 3 m (quasi-peak): <b>40 dBµV/m</b> below 230 MHz, <b>47 dBµV/m</b> from 230 MHz to 1 GHz. FCC Part 15 Class B at 3 m is similar (40 / 43.5 / 46 dBµV/m). Conducted emissions are not covered: the board runs from batteries and only connects to mains equipment through USB on the bench. The ESP32-S3-WROOM-1 radio is a pre-certified module and is outside this scope.</p>
+
+  <h3>E2 · Board geometry extracted from KiCad</h3>
+  <div class="tbl"><table>
+    <tr><th>Item</th><th>From the layout</th><th>EMI relevance</th></tr>
+    <tr><td>Stackup</td><td>F.Cu · 0.1 mm prepreg · In1 GND · 1.24 mm core · In2 +3V3 · 0.1 mm prepreg · B.Cu (ε<sub>r</sub> 4.5)</td><td>Signal-to-reference spacing 0.1 mm keeps trace loops small</td></tr>
+    <tr><td>Buck hot loop</td><td>C2 (69–71, 72) → U6 VIN (73.9, 73) → U6 GND (76.1, 73) via F.Cu pour, ≈ 7 × 1.5 mm</td><td>Loop area ≈ 10 mm²</td></tr>
+    <tr><td>Driver supply loops</td><td>C15/C18/C21/C24 100 nF to DRV pin 1 and exposed pad, ≈ 3.3 × 1.6 mm</td><td>Loop area ≈ 5 mm² each</td></tr>
+    <tr><td>Motor outputs</td><td>M1–M4 A/B traces 3.7–4.3 mm to J2–J5</td><td>Short; the leads off-board dominate</td></tr>
+    <tr><td>USB D+/D−</td><td>25 mm on F.Cu over In1 GND</td><td>Loop ≈ 25 × 0.135 mm per line</td></tr>
+    <tr><td>ESC1–ESC4</td><td>76–81 mm on B.Cu over In2, to J6 header</td><td>Longest fast-edge nets, leave the board on a cable</td></tr>
+    <tr><td>GND plane ties</td><td>1 GND via + 28 THT GND pads (U1 ×12, J1 ×4, U2–U5 ×8, J6–J8, BT2)</td><td>Worst gap 34 mm; buck and 3V3 caps 16–19 mm from any tie</td></tr>
+    <tr><td>In1/In2 cavity</td><td>100 × 100 mm, 1.24 mm apart, ε<sub>r</sub> 4.5</td><td>C ≈ 305 pF; resonances 707 MHz (1,0)/(0,1), 1000 MHz (1,1)</td></tr>
+  </table></div>
+
+  <h3>E3 · Calculation method</h3>
+  <p>Each noise source is a trapezoidal waveform with amplitude A, period T = 1/f<sub>0</sub>, duty D and rise time t<sub>r</sub>. The upper bound of its harmonic spectrum is:</p>
+<div class="eq">|c_n| ≤ 2·A·D · min(1, 1/(π·n·D)) · min(1, 1/(π·n·t_r/T))      n = f / f₀
+corner frequencies: f₁ = 1/(π·D·T),  f₂ = 1/(π·t_r)    (−20 dB/dec, then −40 dB/dec)</div>
+  <p>Differential-mode loop radiation over a ground plane (Ott, includes ground reflection), and common-mode radiation from a cable of length L driven by current I<sub>CM</sub> (free space, +6 dB for ground reflection):</p>
+<div class="eq">E_DM = 2.63×10⁻¹⁴ · f² · A_loop · I / r          [V/m]
+E_CM = 2 × 1.257×10⁻⁶ · f · L · I_CM / r         [V/m]
+I_CM = 2π·f·C_stray·V(f)                       (capacitive coupling of a voltage edge)
+E [dBµV/m] = 20·log10(E / 1 µV/m),   r = 3 m</div>
+  <p>Receiver model: peak detector, 120 kHz resolution bandwidth. When f<sub>0</sub> is below the RBW, several harmonics fall in one bandwidth and the reading is the spectral density × impulse bandwidth (1.5 × RBW = 180 kHz). This makes the estimate conservative against the quasi-peak limit.</p>
+  <div class="tbl"><table>
+    <tr><th>Source</th><th>Model</th><th class="n">Amplitude</th><th class="n">f₀</th><th class="n">D</th><th class="n">t<sub>r</sub></th><th>Geometry</th></tr>
+    <tr><td>Buck AP63203 hot loop</td><td>DM</td><td class="n">0.30 A</td><td class="n">1.1 MHz</td><td class="n">0.45</td><td class="n">5 ns</td><td>A = 10 mm²</td></tr>
+    <tr><td>DRV8212P supply loops ×4</td><td>DM, coherent</td><td class="n">1.0 A</td><td class="n">20 kHz</td><td class="n">0.5</td><td class="n">100 ns</td><td>A = 5 mm² each</td></tr>
+    <tr><td>Motor leads ×4</td><td>CM, coherent</td><td class="n">7.4 V</td><td class="n">20 kHz</td><td class="n">0.5</td><td class="n">100 ns</td><td>C = 5 pF, L = 80 mm</td></tr>
+    <tr><td>ESC signal cables ×4</td><td>CM, coherent</td><td class="n">3.3 V</td><td class="n">600 kHz</td><td class="n">0.5</td><td class="n">3 ns</td><td>C = 3 pF, L = 150 mm</td></tr>
+    <tr><td>USB FS traces</td><td>DM</td><td class="n">37 mA</td><td class="n">6 MHz</td><td class="n">0.5</td><td class="n">4 ns</td><td>A = 25 × 0.135 mm</td></tr>
+    <tr><td>USB cable (bench)</td><td>CM, 1% imbalance</td><td class="n">0.37 mA</td><td class="n">6 MHz</td><td class="n">0.5</td><td class="n">4 ns</td><td>L = 1 m</td></tr>
+  </table></div>
+  <p>Worked example, ESC cables at 110 MHz: n = 183, V(f) ≈ 2·3.3·0.5·(1/(π·183·0.5))·0.97 ≈ 11 mV; I<sub>CM</sub> = 2π·110 MHz·3 pF·11 mV ≈ 23 µA; E = 2·1.257×10⁻⁶·110×10⁶·0.15·23×10⁻⁶ / 3 ≈ 0.32 mV/m = 50 dBµV/m per cable, ×4 coherent → 62 dBµV/m.</p>
+
+  <h3>E4 · Calculated results</h3>
+  <div class="tbl"><table>
+    <tr><th>Source</th><th class="n">Worst freq</th><th class="n">Estimate (dBµV/m)</th><th class="n">Limit</th><th class="n">Margin</th><th>Result</th></tr>
+    <tr><td>4× ESC signal cables (CM, DShot600)</td><td class="n">110 MHz</td><td class="n">62.1</td><td class="n">40</td><td class="n">−22.1 dB</td><td><span class="pill fail">fail</span></td></tr>
+    <tr><td>USB cable 1 m (CM, bench only)</td><td class="n">30 MHz</td><td class="n">61.5</td><td class="n">40</td><td class="n">−21.5 dB</td><td><span class="pill fail">fail</span></td></tr>
+    <tr><td>4× motor leads (CM, PWM edges)</td><td class="n">30 MHz</td><td class="n">27.2</td><td class="n">40</td><td class="n">+12.8 dB</td><td><span class="pill pass">pass</span></td></tr>
+    <tr><td>Buck AP63203 hot loop (DM)</td><td class="n">64 MHz</td><td class="n">1.4</td><td class="n">40</td><td class="n">+38.6 dB</td><td><span class="pill pass">pass</span></td></tr>
+    <tr><td>USB FS D+/D− traces (DM)</td><td class="n">80 MHz</td><td class="n">−9.6</td><td class="n">40</td><td class="n">+49.6 dB</td><td><span class="pill pass">pass</span></td></tr>
+    <tr><td>4× DRV8212P supply loops (DM)</td><td class="n">32 MHz</td><td class="n">−23.9</td><td class="n">40</td><td class="n">+63.9 dB</td><td><span class="pill pass">pass</span></td></tr>
+  </table></div>
+  <figure><img src="img/EMI_radiated_estimate.png" alt="Calculated radiated emission envelopes for each source against the CISPR 32 Class B limit"><figcaption>Fig. E1 · Calculated emission envelopes at 3 m for every source against CISPR 32 Class B</figcaption></figure>
+
+  <h3>E5 · HFSS check of the worst offender (ESC trace + cable)</h3>
+  <ul>
+    <li><b>Model (design <code>ESC_Cable_EMI</code>):</b> 100 × 100 mm GND plane (perfect conductor) with a 0.1 mm FR4 layer; ESC1 trace 0.2 mm wide, 38.35 mm + 8.93 mm, routed from the U1 pin position to J6 (shorter than the real 82 mm route, so the real resonance will sit somewhat lower); J6 pins; a 150 mm two-wire lead (signal + GND, 0.3 mm conductors, 2.39 mm apart) 1 mm above the board, open at the far end.</li>
+    <li><b>Excitation:</b> 50 Ω lumped port between the trace and the plane at the ESP32 end.</li>
+    <li><b>Boundaries and solve:</b> auto-open radiation region; adaptive mesh at 1 GHz (ΔS 0.02, up to 12 passes); discrete sweep 30–1000 MHz in 10 MHz steps (98 points) with fields saved; infinite-sphere far-field.</li>
+    <li><b>Conversion to field strength:</b> HFSS gives MaxU (W/sr) per 1 W incident. For a harmonic of amplitude V<sub>h</sub> from a 50 Ω source:</li>
+  </ul>
+<div class="eq">P_av = V_h² / (8 · 50 Ω)
+E_peak(3 m) = √(2 · η₀ · MaxU · P_av) / r ,   η₀ = 376.7 Ω
+E_total = 4 channels (coherent) × 2 (ground reflection) × E_peak</div>
+  <div class="tbl"><table>
+    <tr><th>HFSS result</th><th class="n">Value</th></tr>
+    <tr><td>Resonance (S11 dip, trace + cable)</td><td class="n">≈ 450 MHz</td></tr>
+    <tr><td>Radiation efficiency at resonance (P<sub>rad</sub>/P<sub>acc</sub>)</td><td class="n">0.81</td></tr>
+    <tr><td>As built, 3 ns edges: worst E at 3 m</td><td class="n">55.4 dBµV/m @ 450 MHz → <span class="pill fail">−8.4 dB</span></td></tr>
+    <tr><td>With 330 Ω + 68 pF at J6 (~50 ns edges)</td><td class="n">31.0 dBµV/m @ 450 MHz → <span class="pill pass">+16.0 dB</span></td></tr>
+    <tr><td>As built, away from resonance (30–400 MHz)</td><td class="n">27–37 dBµV/m (passes)</td></tr>
+  </table></div>
+  <figure><img src="img/HFSS_ESC_cable_emission_vs_limit.png" alt="HFSS emission of the ESC trace and cable, as built and with the RC filter, against the limit and the calculated estimate"><figcaption>Fig. E2 · HFSS emission of the ESC trace + 150 mm cable (×4), as built and with the RC filter, against the calculated estimate and the limit</figcaption></figure>
+  <p>The two methods agree on the source but differ in detail. The formula assumes the cable radiates efficiently at every frequency, so it over-predicts by 20–30 dB below 400 MHz. HFSS shows the cable is a poor antenna until its quarter-wave resonance near 450 MHz, where it radiates 81% of the power fed into it and exceeds the limit. Either way, slowing the edges at J6 fixes it.</p>
+
+  <h3>E6 · EMI conclusions and fixes</h3>
+  <div class="tbl"><table>
+    <tr><th>#</th><th>Change</th><th>Why</th><th>Expected effect</th></tr>
+    <tr><td>1</td><td>330 Ω series resistor + 68 pF to GND on ESC1–4 at J6</td><td>Slows 3 ns GPIO edges to ~50 ns; still fine for DShot600 (1.67 µs bit)</td><td>−24 dB at 450 MHz; +16 dB margin (HFSS)</td></tr>
+    <tr><td>2</td><td>GND stitching vias every 5–7 mm along the edges, and next to U6, C2, C4, C5, J1</td><td>Board has only 1 GND via; returns flow in the top pour; 34 mm tie gaps resonate near 1 GHz</td><td>Lower return-path and cavity radiation; slightly cooler parts</td></tr>
+    <tr><td>3</td><td>USB common-mode choke on D+/D−, bond USB-C shield to GND</td><td>1 m cable with 1% imbalance estimated 21 dB over</td><td>~20 dB at 30–100 MHz (choke datasheet)</td></tr>
+    <tr><td>4</td><td>100 nF across each N20 motor, 47 nF from each terminal to the can</td><td>Brush arcing is broadband and not included in these models</td><td>Standard suppression for brushed motors</td></tr>
+    <tr><td>5</td><td>A few 100 pF capacitors near the board edges between +3V3 and GND</td><td>In1/In2 cavity resonates at 707 MHz and 1 GHz with only 305 pF of plane capacitance</td><td>Damps the cavity modes</td></tr>
+  </table></div>
+  <p class="note"><b>Limits of this analysis.</b> This is a pre-compliance estimate, not a certified measurement. The full layout could not be simulated because the Student licence cannot import IPC-2581, ODB++ or Gerber; only the worst offender was modelled in HFSS. Peak values are compared against a quasi-peak limit, which errs on the safe side. Final sign-off needs a chamber or a near-field pre-scan on real hardware.</p>
+</section>
+
+<section>
+  <h2><span class="tag gen">F</span>Files</h2>
+  <div class="tbl"><table>
+    <tr><th>File</th><th>Contents</th></tr>
+    <tr><td><code>Documents\Ansoft\UAV_FC_Icepak.aedt</code></td><td>Icepak designs (still air, airflow) and HFSS design <code>ESC_Cable_EMI</code></td></tr>
+    <tr><td><code>Documents\Ansoft\UAV_FC_Thermal_Results\</code></td><td>9 thermal images, 3 per-part temperature CSVs</td></tr>
+    <tr><td><code>Documents\Ansoft\UAV_FC_EMI_Results\</code></td><td>EMI summary CSV and plot, HFSS S11, MaxU, radiated and accepted power, emission-vs-limit CSV and plot</td></tr>
+    <tr><td><code>C:\Users\lenovo\UAV_FC_Thermal.wbpj</code></td><td>Earlier Mechanical study (superseded)</td></tr>
+  </table></div>
+</section>
+
+<footer>Prepared from the KiCad layout <code>UAV_Flight_Controller.kicad_pcb</code> and Ansys Electronics Desktop Student 2025 R2 results, 11 November 2026.</footer>
+</div>

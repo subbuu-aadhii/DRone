@@ -1,0 +1,17 @@
+SolutionName,Setup1 : SteadyState
+DesignVariation,P_buck='0.14999999999999999W' P_drv='0.80000000000000004W' P_esp='0.59999999999999998W' T_amb='40cel'
+
+
+Entity Type,Geometry Type,Entity,Quantity,Side,Normal,Mesh,Min,Max,Mean,Stdev,Area/Volume,Variation
+Boundary,Surface,Block1,Temperature[C],Default,,Reduced,70.6207,92.3856,85.8726,8.08583,1.44e-05 m^2,P_buck='0.14999999999999999W' P_drv='0.80000000000000004W' P_esp='0.59999999999999998W' T_amb='40cel'
+Object,Volume,PCB,Kz[W/m K],Default,,All,,,,,1.6e-05 m^3,
+Object,Volume,ESP32,Temperature[C],Default,,All,58.8628,62.4072,61.5048,0.801975,1.42341e-06 m^3,P_buck='0.14999999999999999W' P_drv='0.80000000000000004W' P_esp='0.59999999999999998W' T_amb='40cel'
+Object,Volume,PCB,Temperature[C],Default,,All,54.4159,86.6309,58.3844,2.84152,1.6e-05 m^3,P_buck='0.14999999999999999W' P_drv='0.80000000000000004W' P_esp='0.59999999999999998W' T_amb='40cel'
+Object,Volume,U2_DRV,Temperature[C],Default,,All,70.6207,92.3856,86.3074,7.45378,3.2e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.80000000000000004W' P_esp='0.59999999999999998W' T_amb='40cel'
+Object,Volume,U3_DRV,Temperature[C],Default,,All,68.7257,90.5843,84.521,7.46665,3.2e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.80000000000000004W' P_esp='0.59999999999999998W' T_amb='40cel'
+Object,Volume,U4_DRV,Temperature[C],Default,,All,70.6675,92.5522,86.4833,7.46824,3.2e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.80000000000000004W' P_esp='0.59999999999999998W' T_amb='40cel'
+Object,Volume,U5_DRV,Temperature[C],Default,,All,69.4002,91.3917,85.3648,7.48177,3.2e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.80000000000000004W' P_esp='0.59999999999999998W' T_amb='40cel'
+Object,Volume,U6_BUCK,Temperature[C],Default,,All,58.619,61.9787,60.6341,1.28347,8.12e-09 m^3,P_buck='0.14999999999999999W' P_drv='0.80000000000000004W' P_esp='0.59999999999999998W' T_amb='40cel'
+Object,Volume,PCB,Kx[W/m K],Default,,All,,,,,1.6e-05 m^3,
+Object,Volume,PCB,Ky[W/m K],Default,,All,,,,,1.6e-05 m^3,
+Object,Volume,PCB,Kz[W/m K],Default,,All,,,,,1.6e-05 m^3,
